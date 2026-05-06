@@ -1,4 +1,7 @@
 import numpy as np
+import matplotlib
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
 
@@ -78,7 +81,7 @@ def simulate(I_ext, y0, T=200.0):
     return solution.t, solution.y
 
 
-def plot_timeseries(t, y, title):
+def plot_timeseries(t, y, title, output_path):
     V, n, m, h = y
 
     fig, axes = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
@@ -102,7 +105,8 @@ def plot_timeseries(t, y, title):
 
     fig.suptitle(title)
     fig.tight_layout()
-    plt.show()
+    fig.savefig(output_path, dpi=200)
+    plt.close(fig)
 
 
 def print_summary(case, t, y):
@@ -110,6 +114,7 @@ def print_summary(case, t, y):
     print(case["name"])
     print(f"  I_ext = {case['I_ext']}")
     print(f"  initial condition [V, n, m, h] = {case['y0']}")
+    print(f"  saved plot: {case['output']}")
     print(f"  V min/max: {V.min():.3f} mV / {V.max():.3f} mV")
     print(f"  m min/max: {m.min():.3f} / {m.max():.3f}")
     print(f"  h min/max: {h.min():.3f} / {h.max():.3f}")
@@ -119,7 +124,7 @@ def print_summary(case, t, y):
 
 def run_problem(case):
     t, y = simulate(case["I_ext"], case["y0"])
-    plot_timeseries(t, y, case["title"])
+    plot_timeseries(t, y, case["title"], case["output"])
     print_summary(case, t, y)
 
 
@@ -129,6 +134,7 @@ def problem_1():
         "I_ext": 5.2,
         "y0": [0.0, 0.35, 0.06, 0.6],
         "title": "Part 1, Problem 1: I_ext = 5.2",
+        "output": "part1_problem1_timeseries.png",
     }
     run_problem(case)
 
@@ -139,6 +145,7 @@ def problem_2():
         "I_ext": 5.2,
         "y0": [70.0, 0.25, 0.07, 0.65],
         "title": "Part 1, Problem 2: I_ext = 5.2",
+        "output": "part1_problem2_timeseries.png",
     }
     run_problem(case)
 
@@ -149,6 +156,7 @@ def problem_3():
         "I_ext": 6.8,
         "y0": [0.0, 0.35, 0.06, 0.6],
         "title": "Part 1, Problem 3: I_ext = 6.8",
+        "output": "part1_problem3_timeseries.png",
     }
     run_problem(case)
 
@@ -159,6 +167,7 @@ def problem_4():
         "I_ext": 6.8,
         "y0": [70.0, 0.15, 0.02, 0.4],
         "title": "Part 1, Problem 4: I_ext = 6.8",
+        "output": "part1_problem4_timeseries.png",
     }
     run_problem(case)
 
@@ -169,6 +178,7 @@ def problem_5():
         "I_ext": 6.8,
         "y0": [70.0, 0.25, 0.02, 1.2],
         "title": "Part 1, Problem 5: I_ext = 6.8, h(0) outside [0, 1]",
+        "output": "part1_problem5_timeseries.png",
     }
     run_problem(case)
 
@@ -179,3 +189,7 @@ def main():
     problem_3()
     problem_4()
     problem_5()
+
+
+if __name__ == "__main__":
+    main()
